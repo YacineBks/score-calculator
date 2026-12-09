@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حاسبة نقاط التلاميذ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f2efe8;--panel:#fffdf8;--ink:#1a1d24;--mute:#6b7080;--line:#ddd8cc;--gold:#9a6b00;--danger:#b3261e;
+  --c1:#0d7a6b;--c75:#2458b8;--c5:#a86400;--c25:#b02a5b;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0f17;--panel:#131a26;--ink:#eef0f5;--mute:#8a93a6;--line:#232d3f;--gold:#f2c14e;--danger:#ff7a70;
+  --c1:#2dd4bf;--c75:#6ea0ff;--c5:#ffb347;--c25:#ff7aa8;}}
+:root[data-theme="dark"]{--bg:#0b0f17;--panel:#131a26;--ink:#eef0f5;--mute:#8a93a6;--line:#232d3f;--gold:#f2c14e;--danger:#ff7a70;--c1:#2dd4bf;--c75:#6ea0ff;--c5:#ffb347;--c25:#ff7aa8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;gap:12px;padding:14px}
+.screen{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 18px;flex:0 0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:15px;font-weight:700}
+.total{direction:ltr;text-align:center;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:84px;line-height:1.05;color:var(--gold);margin:6px 0 2px;transition:transform .12s}
+.total.bump{transform:scale(1.07)}
+.last{direction:ltr;text-align:center;min-height:30px;font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:600}
+.seq{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.seq small{color:var(--mute);font-size:13px;font-weight:700}
+.chips{direction:ltr;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:76px;overflow-y:auto;min-height:30px}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid currentColor}
+.pad{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.num{border:0;border-radius:22px;font-family:"IBM Plex Mono",monospace;font-size:46px;font-weight:600;color:var(--bg);cursor:pointer;touch-action:manipulation;transition:transform .08s,filter .08s}
+.num:active{transform:scale(.95);filter:brightness(1.15)}
+.n1{background:var(--c1)}.n75{background:var(--c75)}.n5{background:var(--c5)}.n25{background:var(--c25)}
+.acts{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.act{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px 4px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;touch-action:manipulation}
+.act:active{transform:scale(.96)}
+.act.danger{color:var(--danger)}.act.save{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.open{display:flex}
+.box{background:var(--panel);width:100%;max-width:460px;max-height:82%;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.box h2{margin:0;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.list{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.item b.n{color:var(--mute);font-size:14px}
+.item .s{direction:ltr;text-align:left;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--mute);word-break:break-word}
+.item .t{direction:ltr;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:24px;color:var(--gold)}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+.row{display:flex;gap:8px}.row .act{flex:1}
+@media (max-height:640px){.total{font-size:64px}.num{font-size:36px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="screen" aria-live="polite">
+    <div class="top"><span id="stuLabel">التلميذ 1</span><span id="cnt">0 ضغطة</span></div>
+    <div class="total" id="total">0</div>
+    <div class="last" id="last"></div>
+    <div class="seq"><small>الأزرار المضغوطة</small><div class="chips" id="chips"></div></div>
+  </section>
+
+  <section class="pad">
+    <button class="num n1" data-v="100">1</button>
+    <button class="num n75" data-v="75">0.75</button>
+    <button class="num n5" data-v="50">0.5</button>
+    <button class="num n25" data-v="25">0.25</button>
+  </section>
+
+  <section class="acts">
+    <button class="act" id="undo">تراجع</button>
+    <button class="act danger" id="clear">محو</button>
+    <button class="act save" id="save">حفظ ✓</button>
+    <button class="act" id="hist">السجل</button>
+  </section>
+</main>
+
+<div class="sheet" id="sheet">
+  <div class="box">
+    <h2><span>العمليات السابقة</span><button class="act" id="close" style="padding:6px 14px">إغلاق</button></h2>
+    <div class="list" id="list"></div>
+    <div class="row"><button class="act danger" id="wipe">حذف السجل</button></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let cur=[],hist=[],wipeArm=false;
+const fmt=v=>String(Number((v/100).toFixed(2)));
+const col={100:'var(--c1)',75:'var(--c75)',50:'var(--c5)',25:'var(--c25)'};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function load(){try{const d=JSON.parse(localStorage.getItem('scoreCalc')||'{}');cur=d.cur||[];hist=d.hist||[]}catch(e){}}
+function store(){try{localStorage.setItem('scoreCalc',JSON.stringify({cur,hist}))}catch(e){}}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function render(bump){
+  $('total').textContent=fmt(sum(cur));
+  $('last').textContent=cur.length?'+'+fmt(cur[cur.length-1]):'';
+  $('last').style.color=cur.length?col[cur[cur.length-1]]:'';
+  $('cnt').textContent=cur.length+' ضغطة';
+  $('stuLabel').textContent='التلميذ '+(hist.length+1);
+  $('chips').innerHTML=cur.map(v=>`<span class="chip" style="color:${col[v]}">${fmt(v)}</span>`).join('')||'<span style="color:var(--mute);font-size:14px">اضغط على رقم لبدء الحساب</span>';
+  const c=$('chips');c.scrollTop=c.scrollHeight;
+  if(bump){$('total').classList.add('bump');setTimeout(()=>$('total').classList.remove('bump'),120)}
+}
+function renderList(){
+  $('list').innerHTML=hist.length?hist.slice().reverse().map((h,i)=>`<div class="item"><b class="n">${hist.length-i}</b><div class="s">${h.v.map(fmt).join(' + ')}<br>${h.t}</div><div class="t">${fmt(sum(h.v))}</div></div>`).join(''):'<div class="empty">لا توجد عمليات محفوظة بعد</div>';
+  wipeArm=false;$('wipe').textContent='حذف السجل';
+}
+document.querySelectorAll('.num').forEach(b=>b.onclick=()=>{cur.push(+b.dataset.v);buzz();store();render(true)});
+$('undo').onclick=()=>{cur.pop();store();render(true)};
+$('clear').onclick=()=>{cur=[];store();render(true)};
+$('save').onclick=()=>{
+  if(!cur.length)return;
+  const t=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  hist.push({v:cur,t});cur=[];buzz();store();render(true);
+};
+$('hist').onclick=()=>{renderList();$('sheet').classList.add('open')};
+$('close').onclick=()=>$('sheet').classList.remove('open');
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('open')};
+$('wipe').onclick=()=>{
+  if(!wipeArm){wipeArm=true;$('wipe').textContent='اضغط مرة أخرى للتأكيد';return}
+  hist=[];store();renderList();render();
+};
+load();render();
+</script>
+</body>
+</html>
